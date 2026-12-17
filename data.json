@@ -1,0 +1,231 @@
+{
+ "events": {
+  "t01": {
+   "cat": "trening",
+   "date": "2026-12-01",
+   "title": "Løping 5 km"
+  },
+  "v01": {
+   "cat": "vakt",
+   "code": "D1",
+   "date": "2026-12-01",
+   "end": "15:00",
+   "start": "07:30"
+  },
+  "v02": {
+   "cat": "vakt",
+   "code": "D1",
+   "date": "2026-12-02",
+   "end": "15:00",
+   "start": "07:30"
+  },
+  "a03": {
+   "cat": "annet",
+   "date": "2026-12-03",
+   "red": true,
+   "start": "09:30",
+   "title": "Tannlege"
+  },
+  "t03": {
+   "cat": "trening",
+   "date": "2026-12-03",
+   "title": "Styrke overkropp"
+  },
+  "v04": {
+   "cat": "vakt",
+   "code": "A2",
+   "date": "2026-12-04",
+   "end": "22:00",
+   "start": "15:00"
+  },
+  "v05": {
+   "cat": "vakt",
+   "code": "A2",
+   "date": "2026-12-05",
+   "end": "22:00",
+   "start": "15:00"
+  },
+  "a06": {
+   "cat": "annet",
+   "date": "2026-12-06",
+   "title": "Julebord"
+  },
+  "t06": {
+   "cat": "trening",
+   "date": "2026-12-06",
+   "title": "Yoga hjemme"
+  },
+  "t07": {
+   "cat": "trening",
+   "date": "2026-12-07",
+   "title": "Styrke bein"
+  },
+  "v08": {
+   "cat": "vakt",
+   "code": "A4",
+   "date": "2026-12-08",
+   "end": "21:30",
+   "start": "13:30"
+  },
+  "v09": {
+   "cat": "vakt",
+   "code": "A4",
+   "date": "2026-12-09",
+   "end": "21:30",
+   "note": "Ble en time ekstra",
+   "ot": 1,
+   "pct": "50",
+   "red": true,
+   "start": "13:30"
+  },
+  "t10": {
+   "cat": "trening",
+   "date": "2026-12-10",
+   "title": "Svømming"
+  },
+  "v11": {
+   "cat": "vakt",
+   "code": "AN",
+   "date": "2026-12-11",
+   "end": "08:15",
+   "ot": 2,
+   "pct": "100",
+   "place": "Avdeling B",
+   "red": true,
+   "start": "22:15"
+  },
+  "a12": {
+   "cat": "annet",
+   "date": "2026-12-12",
+   "start": "17:00",
+   "title": "Juleforestilling"
+  },
+  "t13": {
+   "cat": "trening",
+   "date": "2026-12-13",
+   "title": "Langtur i skogen"
+  },
+  "v14": {
+   "cat": "vakt",
+   "code": "D1",
+   "date": "2026-12-14",
+   "end": "15:00",
+   "start": "07:30"
+  },
+  "v15": {
+   "cat": "vakt",
+   "code": "A3",
+   "date": "2026-12-15",
+   "end": "21:30",
+   "start": "15:00"
+  },
+  "a16": {
+   "cat": "annet",
+   "date": "2026-12-16",
+   "start": "11:00",
+   "title": "Frisør"
+  },
+  "t16": {
+   "cat": "trening",
+   "date": "2026-12-16",
+   "title": "Styrke overkropp"
+  },
+  "v17": {
+   "cat": "vakt",
+   "code": "A2",
+   "date": "2026-12-17",
+   "end": "22:00",
+   "start": "15:00"
+  },
+  "v18": {
+   "cat": "vakt",
+   "code": "AN",
+   "date": "2026-12-18",
+   "end": "08:15",
+   "note": "Byttet fra kveld til natt",
+   "red": true,
+   "start": "22:15"
+  },
+  "v19": {
+   "cat": "vakt",
+   "code": "AN",
+   "date": "2026-12-19",
+   "end": "08:15",
+   "start": "22:15"
+  },
+  "a20": {
+   "cat": "annet",
+   "date": "2026-12-20",
+   "red": true,
+   "title": "Middag med familien"
+  },
+  "t20": {
+   "cat": "trening",
+   "date": "2026-12-20",
+   "title": "Løping 5 km"
+  },
+  "a21": {
+   "cat": "annet",
+   "date": "2026-12-21",
+   "title": "Handle julegaver"
+  },
+  "v22": {
+   "cat": "vakt",
+   "code": "A4",
+   "date": "2026-12-22",
+   "end": "21:30",
+   "start": "13:30"
+  },
+  "f23": {
+   "cat": "ferie",
+   "date": "2026-12-23",
+   "title": "Ferie"
+  },
+  "f24": {
+   "cat": "ferie",
+   "date": "2026-12-24",
+   "title": "Ferie"
+  },
+  "f25": {
+   "cat": "ferie",
+   "date": "2026-12-25",
+   "title": "Ferie"
+  },
+  "f26": {
+   "cat": "ferie",
+   "date": "2026-12-26",
+   "title": "Ferie"
+  },
+  "f27": {
+   "cat": "ferie",
+   "date": "2026-12-27",
+   "title": "Ferie"
+  },
+  "f28": {
+   "cat": "ferie",
+   "date": "2026-12-28",
+   "title": "Ferie"
+  },
+  "f29": {
+   "cat": "ferie",
+   "date": "2026-12-29",
+   "title": "Ferie"
+  },
+  "f30": {
+   "cat": "ferie",
+   "date": "2026-12-30",
+   "title": "Ferie"
+  },
+  "a31": {
+   "cat": "annet",
+   "date": "2026-12-31",
+   "start": "19:00",
+   "title": "Nyttårsfeiring"
+  },
+  "f31": {
+   "cat": "ferie",
+   "date": "2026-12-31",
+   "title": "Ferie"
+  }
+ }
+}

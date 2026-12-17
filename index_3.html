@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kalender</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef1f2,#101618);--card:light-dark(#fff,#1a2326);--cell:light-dark(#e3e6e7,#1f2a2d);--line:light-dark(#c9cfd1,#2f3b3f);--ink:light-dark(#15201f,#e8eeee);--mute:light-dark(#5b6769,#9aa8ab);--head:#3f7682;--vakt:light-dark(#f8c99d,#6a4326);--vink:light-dark(#2a1a0c,#fde3c9);--tren:light-dark(#2343c9,#9db0ff);--ferie:light-dark(#ffd75e,#5e4d0f);--red:light-dark(#d1221f,#ff7a70);--acc:#3f7682}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--head);color:#fff}
+.hw{max-width:1320px;margin:auto;padding:18px 16px 14px;display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.05;margin:0;font-weight:800;text-transform:capitalize;flex:1 1 260px}
+.nav{display:flex;gap:8px;flex-wrap:wrap}
+.nav button{min-height:44px;min-width:44px;border:1px solid #ffffff66;background:#ffffff1a;color:#fff;border-radius:10px;padding:0 14px;font-weight:600}
+.nav button:hover{background:#ffffff33}
+.stats{display:flex;flex-wrap:wrap;gap:8px 28px;width:100%}
+.stats div{font-size:14px;opacity:.9}.stats b{display:block;font-size:26px;line-height:1.1;opacity:1}
+#sync{font-size:13px;opacity:.8;width:100%}
+#lbox{width:100%;display:flex;flex-wrap:wrap;gap:8px;align-items:end}#lbox[hidden]{display:none}
+#lbox label{display:flex;flex-direction:column;font-size:13px;gap:3px;flex:1 1 160px}
+#lbox input{background:#fff;color:#111;border:0}#lbox .pri{background:#15201f}
+</style>
+<header><div class="hw">
+<h1 id="title">Kalender</h1>
+<div class="nav"><button id="prev" aria-label="Forrige måned">‹</button><button id="today">I dag</button><button id="next" aria-label="Neste måned">›</button><button id="login">Rediger</button><button id="export" hidden>Eksporter</button></div>
+<div class="stats" id="stats"></div>
+<div id="sync">Kobler til …</div>
+<form id="lbox" hidden><label>GitHub-nøkkel (token)<input id="ltok" type="password" required autocomplete="off"></label><label>Bruker<input id="lown" required></label><label>Repo<input id="lrep" required></label><button class="pri" type="submit">Koble til</button><span id="lmsg"></span></form>
+</div></header>
+
+<style>
+main{max-width:1320px;margin:auto;padding:16px;display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:16px;align-items:start}
+@media(max-width:980px){main{grid-template-columns:minmax(0,1fr)}}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.filters label{display:flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border-radius:99px;background:var(--card);border:1px solid var(--line);font-size:14px;cursor:pointer}
+.filters input{width:16px;height:16px;accent-color:var(--acc)}
+.sw{width:12px;height:12px;border-radius:3px;display:inline-block}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border:2px solid var(--ink);background:var(--line);gap:2px}
+.wd{background:var(--head);color:#fff;text-align:center;font-weight:800;padding:6px 0;font-size:14px}
+.day{background:var(--cell);min-height:132px;padding:4px;display:flex;flex-direction:column;gap:3px;cursor:pointer;border:0;text-align:start;position:relative}
+.day.out{opacity:.45}
+.day.fe{background:var(--ferie)}
+.day:hover{filter:brightness(.97)}
+.day.sel{box-shadow:inset 0 0 0 3px var(--acc)}
+.dn{font-weight:800;font-size:14px;display:flex;justify-content:space-between;align-items:center}
+.day.td .dn span:first-child{background:var(--red);color:#fff;border-radius:99px;padding:0 7px}
+.wk{font-weight:500;font-size:11px;color:var(--mute)}
+.ch{font-size:13px;line-height:1.25;border-radius:4px;overflow-wrap:anywhere}
+.ch.v{background:var(--vakt);color:var(--vink);padding:3px 5px}
+.ch.t{color:var(--tren)}
+.ch.a{color:var(--ink)}
+.ch.f{font-weight:800;letter-spacing:.02em}
+.ch.r{color:var(--red)}
+.ch small{display:block;font-size:11px;opacity:.85}
+.short{display:none}
+@media(max-width:640px){.day{min-height:78px;padding:3px}.full{display:none}.short{display:inline}.ch{font-size:12px}.ch small{display:none}.wk{display:none}}
+.legend{font-size:13px;color:var(--mute);margin-top:8px}
+</style>
+<main>
+<section aria-label="Måned">
+<div class="filters" id="filters"></div>
+<div class="grid" id="grid"></div>
+<p class="legend">Rød tekst betyr endring eller overtid. Trykk på en dag for å se og endre den.</p>
+</section>
+
+<style>
+aside{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;position:sticky;top:12px}
+@media(max-width:980px){aside{position:static}}
+aside h2{margin:0 0 10px;font-size:24px;line-height:1.1;text-transform:capitalize}
+.list{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.it{display:flex;gap:8px;align-items:flex-start;padding:8px 10px;border-radius:10px;background:var(--cell)}
+.it .bar{width:6px;align-self:stretch;border-radius:3px;flex:none}
+.it .tx{flex:1}
+.it .tx b{display:block}.it .tx span{font-size:13px;color:var(--mute);white-space:pre-wrap}
+.it button{min-height:36px;min-width:36px;border:1px solid var(--line);background:var(--card);border-radius:8px;font-size:13px;padding:0 8px}
+.empty{color:var(--mute);font-size:14px;margin:0 0 12px}
+form{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+form h3{grid-column:1/-1;margin:4px 0 0;font-size:17px}
+form label{display:flex;flex-direction:column;font-size:13px;color:var(--mute);gap:3px}
+form .w{grid-column:1/-1}
+input,select,textarea{font-size:16px;min-height:44px;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg)}
+textarea{min-height:70px;resize:vertical}
+.chk{flex-direction:row!important;align-items:center;gap:8px!important;color:var(--ink)!important;font-size:15px!important}
+.chk input{min-height:0;width:20px;height:20px;accent-color:var(--red)}
+.tpl{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px}
+.tpl button{min-height:36px;border:1px solid var(--line);background:var(--cell);border-radius:99px;padding:0 12px;font-size:14px}
+.tpl button:hover{border-color:var(--acc)}
+.act{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}
+.pri{min-height:44px;border:0;background:var(--acc);color:#fff;border-radius:10px;padding:0 18px;font-weight:600}
+.sec{min-height:44px;border:1px solid var(--line);background:transparent;border-radius:10px;padding:0 14px}
+.rep{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:12px;display:none;gap:12px;align-items:center;z-index:9;box-shadow:0 6px 20px #0004}
+body.ro #form,body.ro .it button{display:none}
+#toast button{background:transparent;border:1px solid currentColor;color:inherit;border-radius:8px;min-height:36px;padding:0 10px}
+</style>
+<aside aria-live="polite">
+<h2 id="dtitle">Dag</h2>
+<div class="list" id="list"></div>
+<form id="form" autocomplete="off">
+<h3 id="ftitle">Ny hendelse</h3>
+<label class="w">Type<select id="f-cat"><option value="vakt">Vakt</option><option value="trening">Trening</option><option value="annet">Annet / avtale</option><option value="ferie">Ferie / fri</option></select></label>
+<div class="tpl" id="tpl"></div>
+<label class="w">Tekst<input id="f-title" placeholder="F.eks. Overkropp 3T"></label>
+<label>Fra<input id="f-start" type="time"></label>
+<label>Til<input id="f-end" type="time"></label>
+<label>Kode<input id="f-code" placeholder="A2, AN …"></label>
+<label>Sted<input id="f-place" placeholder="Avdeling"></label>
+<label>Overtid (timer)<input id="f-ot" type="number" min="0" step="0.25" inputmode="decimal"></label>
+<label>Overtid %<select id="f-pct"><option value="">–</option><option>50</option><option>100</option></select></label>
+<label class="w">Notat<textarea id="f-note"></textarea></label>
+<label class="w chk"><input id="f-red" type="checkbox"> Marker rødt (endring)</label>
+<div class="rep" id="repbox"><label>Gjenta<select id="f-rep"><option value="0">Ikke gjenta</option><option value="1">Hver dag</option><option value="7">Hver uke</option><option value="14">Annenhver uke</option></select></label><label>Antall ganger<input id="f-n" type="number" min="1" max="60" value="1"></label></div>
+<div class="act"><button class="pri" type="submit" id="save">Lagre</button><button class="sec" type="button" id="cancel">Tøm</button></div>
+</form>
+</aside>
+</main>
+<div id="toast" role="status"><span id="tmsg"></span><button id="undo">Angre</button></div>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const CAT={vakt:{n:'Vakt',c:'var(--vakt)'},trening:{n:'Trening',c:'var(--tren)'},annet:{n:'Annet',c:'var(--mute)'},ferie:{n:'Ferie',c:'var(--ferie)'}};
+const ORD={ferie:0,vakt:1,trening:2,annet:3};
+const TPL={vakt:[{l:'A2 15–22',code:'A2',start:'15:00',end:'22:00'},{l:'A3 15–21:30',code:'A3',start:'15:00',end:'21:30'},{l:'A4 13:30–21:30',code:'A4',start:'13:30',end:'21:30'},{l:'MV 13–20',code:'MV',start:'13:00',end:'20:00'},{l:'Natt 22:15–08:15',code:'AN',start:'22:15',end:'08:15'}],
+trening:[{l:'Rumpe og lår 3T',title:'Rumpe og lår 3T'},{l:'Overkropp 3T',title:'Overkropp 3T'},{l:'Mage hjemme',title:'Mage hjemme'},{l:'Pilates hjemme',title:'Pilates hjemme'}],
+annet:[{l:'Ta sol',title:'Ta sol'},{l:'Middag',title:'Middag'}],ferie:[{l:'Ferie',title:'Ferie'}]};
+const MN=['januar','februar','mars','april','mai','juni','juli','august','september','oktober','november','desember'];
+const DN=['søndag','mandag','tirsdag','onsdag','torsdag','fredag','lørdag'];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ds=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const pd=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const now=new Date();const TODAY=ds(now);
+let Y=now.getFullYear(),M=now.getMonth(),sel=TODAY,editId=null,off=new Set();
+let ev=new Map(),canEdit=false,sha=null,q=Promise.resolve();
+const LS='kalender.cache.v1';
+try{for(const[k,v]of Object.entries(JSON.parse(localStorage.getItem(LS)||'{}')))ev.set(k,v)}catch(e){}
+const lsPut=()=>{try{localStorage.setItem(LS,JSON.stringify(Object.fromEntries(ev)))}catch(e){}};
+
+function hours(e){if(!e.start||!e.end)return 0;const[a,b]=e.start.split(':').map(Number),[c,d]=e.end.split(':').map(Number);let m=(c*60+d)-(a*60+b);if(m<=0)m+=1440;return m/60}
+function isoWeek(d){const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));const n=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-n);const y=new Date(Date.UTC(t.getUTCFullYear(),0,1));return Math.ceil(((t-y)/864e5+1)/7)}
+const byDate=d=>[...ev.entries()].filter(([,e])=>e.date===d).sort((a,b)=>ORD[a[1].cat]-ORD[b[1].cat]||(a[1].start||'99').localeCompare(b[1].start||'99'));
+const fmtH=h=>(Math.round(h*100)/100).toLocaleString('nb-NO');
+
+function chip(e){
+ const r=e.red?' r':'';
+ if(e.cat==='ferie')return `<div class="ch f">${esc(e.title||'Ferie').toUpperCase()}</div>`;
+ if(e.cat==='vakt'){const t=e.start?`${e.start}–${e.end}`:'';const main=[e.code==='AN'&&!t?'AN':'',t].filter(Boolean).join(' ');
+  const sub=[e.code&&!(e.code==='AN'&&!t)?e.code:'',e.place,e.ot?`${e.pct?e.pct+'% ':''}overtid ${fmtH(e.ot)}t`:'',e.title].filter(Boolean).join(' · ');
+  return `<div class="ch v${r}"><span class="full">${esc(main||e.code||'Vakt')}<small>${esc(sub)}</small></span><span class="short">${esc(e.code||e.start||'Vakt')}</span></div>`}
+ const txt=(e.start?e.start+' ':'')+(e.title||'');
+ return `<div class="ch ${e.cat==='trening'?'t':'a'}${r}"><span class="full">${esc(txt)}</span><span class="short">${e.cat==='trening'?'● ':''}${esc((e.title||'').slice(0,8))}</span></div>`;
+}
+function render(){
+ $('title').textContent=MN[M]+' '+Y;
+ const first=new Date(Y,M,1),start=new Date(Y,M,1-((first.getDay()+6)%7));
+ let h=['M','T','O','T','F','L','S'].map(x=>`<div class="wd">${x}</div>`).join('');
+ const last=new Date(Y,M+1,0);const cells=Math.ceil(((first.getDay()+6)%7+last.getDate())/7)*7;
+ for(let i=0;i<cells;i++){const d=new Date(start);d.setDate(start.getDate()+i);const k=ds(d);const es=byDate(k).filter(([,e])=>!off.has(e.cat));
+  const fe=es.some(([,e])=>e.cat==='ferie');
+  h+=`<button class="day${d.getMonth()!==M?' out':''}${fe?' fe':''}${k===sel?' sel':''}${k===TODAY?' td':''}" data-d="${k}" aria-label="${DN[d.getDay()]} ${d.getDate()}. ${MN[d.getMonth()]}, ${es.length} hendelser"><div class="dn"><span>${d.getDate()}</span>${i%7===0?`<span class="wk">uke ${isoWeek(d)}</span>`:''}</div>${es.map(([,e])=>chip(e)).join('')}</button>`}
+ $('grid').innerHTML=h;
+ const pre=Y+'-'+pad(M+1);let nv=0,th=0,ot=0,nt=0;
+ for(const e of ev.values()){if(!e.date?.startsWith(pre))continue;if(e.cat==='vakt'){nv++;th+=hours(e);ot+=+e.ot||0}if(e.cat==='trening')nt++}
+ $('stats').innerHTML=[['Vakter',nv],['Timer på jobb',fmtH(th)],['Overtid',fmtH(ot)+' t'],['Treninger',nt]].map(([a,b])=>`<div><b>${b}</b>${a}</div>`).join('');
+ renderDay();
+}
+function renderDay(){
+ const d=pd(sel);$('dtitle').textContent=`${DN[d.getDay()]} ${d.getDate()}. ${MN[d.getMonth()]}`;
+ const es=byDate(sel);
+ $('list').innerHTML=es.length?es.map(([id,e])=>{const t=e.start?`${e.start}${e.end?'–'+e.end:''} `:'';
+  const sub=[CAT[e.cat].n,e.code,e.place,e.cat==='vakt'&&hours(e)?fmtH(hours(e))+' t':'',e.ot?`overtid ${fmtH(e.ot)} t${e.pct?' ('+e.pct+'%)':''}`:''].filter(Boolean).join(' · ');
+  return `<div class="it"><div class="bar" style="background:${CAT[e.cat].c}"></div><div class="tx"><b style="${e.red?'color:var(--red)':''}">${esc(t+(e.title||e.code||CAT[e.cat].n))}</b><span>${esc(sub)}${e.note?'\n'+esc(e.note):''}</span></div><button data-e="${esc(id)}">Endre</button><button data-x="${esc(id)}" aria-label="Slett">Slett</button></div>`}).join(''):'<p class="empty">Ingenting denne dagen.</p>';
+}
+function renderTpl(){$('tpl').innerHTML=TPL[$('f-cat').value].map((t,i)=>`<button type="button" data-t="${i}">${esc(t.l)}</button>`).join('');
+ const v=$('f-cat').value==='vakt';for(const i of['f-code','f-place','f-ot','f-pct'])$(i).closest('label').style.display=v?'':'none'}
+function renderFilters(){$('filters').innerHTML=Object.entries(CAT).map(([k,c])=>`<label><input type="checkbox" data-f="${k}" ${off.has(k)?'':'checked'}><span class="sw" style="background:${c.c}"></span>${c.n}</label>`).join('')}
+
+const F=['cat','title','start','end','code','place','ot','pct','note'];
+function clearForm(){editId=null;const c=$('f-cat').value||'vakt';$('form').reset();$('f-cat').value=c;$('ftitle').textContent='Ny hendelse';$('repbox').style.display='';$('save').textContent='Lagre';renderTpl()}
+function fillForm(id){const e=ev.get(id);if(!e)return;editId=id;for(const f of F)$('f-'+f).value=e[f]??'';$('f-red').checked=!!e.red;$('ftitle').textContent='Endre hendelse';$('repbox').style.display='none';$('save').textContent='Lagre endring';renderTpl();$('f-title').focus()}
+function status(t){$('sync').textContent=t}
+
+const FILE='data.json';
+let cfg={};try{cfg=JSON.parse(localStorage.getItem('kalender.gh')||'{}')}catch(e){}
+{const m=location.hostname.match(/^([^.]+)\.github\.io$/i),p=location.pathname.split('/').filter(Boolean)[0];
+ if(m){cfg.owner=cfg.owner||m[1];cfg.repo=cfg.repo||(p&&!/\.html$/.test(p)?p:m[1]+'.github.io')}}
+const saveCfg=()=>{try{localStorage.setItem('kalender.gh',JSON.stringify(cfg))}catch(e){}};
+const b64e=t=>{const u=new TextEncoder().encode(t);let r='';for(let i=0;i<u.length;i+=32768)r+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(r)};
+const b64d=t=>new TextDecoder().decode(Uint8Array.from(atob(t.replace(/\s/g,'')),c=>c.charCodeAt(0)));
+const api=(o={})=>fetch(`https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/${FILE}`,{...o,cache:'no-store',headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+cfg.token,'X-GitHub-Api-Version':'2022-11-28'}});
+async function ghGet(){const r=await api();if(r.status===404)return{sha:null,events:{}};
+ if(!r.ok)throw new Error(r.status===401?'nøkkelen er ugyldig eller utløpt':r.status===403?'nøkkelen mangler skrivetilgang':'GitHub svarte '+r.status);
+ const j=await r.json();return{sha:j.sha,events:JSON.parse(b64d(j.content)).events||{}}}
+function setStatus(){status(canEdit?`Redigerer ${cfg.owner}/${cfg.repo} · endringer vises for familien etter 1–2 minutter`:'Kun visning')}
+async function loadAll(){
+ try{let evs;
+  if(canEdit){const g=await ghGet();sha=g.sha;evs=g.events}
+  else{const r=await fetch(FILE+'?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error('fant ikke '+FILE);evs=(await r.json()).events||{}}
+  ev=new Map(Object.entries(evs));lsPut();render();setStatus()}
+ catch(e){status('Kunne ikke hente kalenderen: '+e.message+(ev.size?' Viser sist lagrede kopi.':''))}}
+function saveOps(ops){if(!canEdit)return;for(const[id,e]of ops)e?ev.set(id,e):ev.delete(id);lsPut();render();status('Lagrer …');
+ q=q.then(async()=>{const g=await ghGet();for(const[id,e]of ops)e?g.events[id]=e:delete g.events[id];
+  const r=await api({method:'PUT',body:JSON.stringify({message:'Oppdater kalender',content:b64e(JSON.stringify({events:g.events},null,1)),...(g.sha?{sha:g.sha}:{})})});
+  if(!r.ok)throw new Error('GitHub svarte '+r.status);sha=(await r.json()).content?.sha;ev=new Map(Object.entries(g.events));lsPut();render();setStatus()})
+ .catch(e=>{status('Kunne ikke lagre: '+e.message);loadAll()})}
+const put=(id,e)=>saveOps([[id,e]]);
+async function connect(){try{await ghGet();canEdit=true;$('lbox').hidden=true}catch(e){canEdit=false;$('lmsg').textContent='Feil: '+e.message;$('lbox').hidden=false}
+ document.body.classList.toggle('ro',!canEdit);$('login').textContent=canEdit?'Avslutt redigering':'Rediger';$('export').hidden=!canEdit;await loadAll()}
+const nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+
+$('form').addEventListener('submit',async e0=>{e0.preventDefault();
+ const o={};for(const f of F){const v=$('f-'+f).value.trim();if(v)o[f]=f==='ot'?+v:v}o.cat=$('f-cat').value;if($('f-red').checked)o.red=true;
+ if(!o.title&&!o.code&&!o.start){$('f-title').focus();return}
+ if(editId){o.date=ev.get(editId)?.date||sel;put(editId,o);toast('Endret')}
+ else{const step=+$('f-rep').value,n=step?Math.max(1,Math.min(60,+$('f-n').value||1)):1;const ids=[];
+  const ops=[];for(let i=0;i<n;i++){const d=pd(sel);d.setDate(d.getDate()+i*step);const id=nid();ids.push(id);ops.push([id,{...o,date:ds(d)}])}saveOps(ops);
+  toast(n>1?`La til ${n} hendelser`:'Lagt til',()=>saveOps(ids.map(i=>[i,null])))}
+ clearForm()});
+$('cancel').onclick=clearForm;
+$('f-cat').onchange=renderTpl;
+$('tpl').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;const t=TPL[$('f-cat').value][+b.dataset.t];for(const k of['title','start','end','code'])if(t[k]!=null)$('f-'+k).value=t[k];if($('f-cat').value==='vakt'&&!t.title)$('f-title').value=''};
+$('grid').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;sel=b.dataset.d;const d=pd(sel);if(d.getMonth()!==M){Y=d.getFullYear();M=d.getMonth()}if(editId)clearForm();render();if(innerWidth<=980)$('dtitle').scrollIntoView({behavior:'smooth'})};
+$('list').onclick=e=>{const ed=e.target.closest('[data-e]'),x=e.target.closest('[data-x]');
+ if(ed)fillForm(ed.dataset.e);
+ if(x){const id=x.dataset.x,old=ev.get(id);if(editId===id)clearForm();put(id,null);toast('Slettet',()=>put(id,old))}};
+$('filters').onchange=e=>{const k=e.target.dataset.f;if(!k)return;e.target.checked?off.delete(k):off.add(k);render()};
+const go=n=>{const d=new Date(Y,M+n,1);Y=d.getFullYear();M=d.getMonth();render()};
+$('prev').onclick=()=>go(-1);$('next').onclick=()=>go(1);
+$('today').onclick=()=>{Y=now.getFullYear();M=now.getMonth();sel=TODAY;render()};
+addEventListener('keydown',e=>{if(e.target.closest('input,textarea,select'))return;if(e.key==='ArrowLeft')go(-1);if(e.key==='ArrowRight')go(1)});
+let tt;function toast(m,undo){$('tmsg').textContent=m;$('undo').style.display=undo?'':'none';$('undo').onclick=()=>{undo&&undo();$('toast').style.display='none'};$('toast').style.display='flex';clearTimeout(tt);tt=setTimeout(()=>$('toast').style.display='none',6000)}
+$('login').onclick=()=>{if(canEdit){canEdit=false;delete cfg.token;saveCfg();document.body.classList.add('ro');$('login').textContent='Rediger';$('export').hidden=true;loadAll();return}
+ $('lbox').hidden=!$('lbox').hidden;$('lown').value=cfg.owner||'';$('lrep').value=cfg.repo||'';if(!$('lbox').hidden)$('ltok').focus()};
+$('lbox').addEventListener('submit',async e=>{e.preventDefault();$('lmsg').textContent='Sjekker …';cfg.token=$('ltok').value.trim();cfg.owner=$('lown').value.trim();cfg.repo=$('lrep').value.trim();await connect();if(canEdit){saveCfg();$('ltok').value='';$('lmsg').textContent=''}else delete cfg.token});
+$('export').onclick=()=>{const b=new Blob([JSON.stringify(Object.fromEntries(ev),null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='kalender-'+TODAY+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+
+document.body.classList.add('ro');renderFilters();clearForm();render();
+if(cfg.token)connect();else loadAll();
+setInterval(()=>{if(!canEdit&&!document.hidden)loadAll()},120000);
+addEventListener('visibilitychange',()=>{if(!document.hidden)loadAll()});
+}
+</script>
+</body>
+</html>
